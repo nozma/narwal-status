@@ -1,0 +1,16 @@
+.build/
+/bin/
+*.p12
+*.key
+*.pem
+*.pfx
+.swiftpm/
+.DS_Store
+.env*
+*.log
+*.json
+*.xcuserstate
+xcuserdata/
+*.bundle
+__pycache__/
+privacy-terms.txt
