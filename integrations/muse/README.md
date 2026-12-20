@@ -1,12 +1,12 @@
 # Muse 向けの HTTP 連携仕様
 
-[README](../../README.md) ・ [連携に必要なもの](../../README.md) ・ [モジュール](narwal_api.py)
+[README](../../README.md) ・ [連携に必要なもの](../../docs/integrations.md) ・ [モジュール](narwal_api.py)
 
 このディレクトリは、認証済みのリクエストを署名済み CLI に渡す Python モジュールと、架空のデータを使うテストを提供します。Bridge 本体、ネットワーク設定、インストーラー、利用者の認証処理は含みません。単体では起動できません。
 
 ## ホスト側の責任
 
-1. [Mac 側の準備](../../README.md)を済ませ、CLI を使うログインユーザーの権限で実行します。認証情報はキーチェーン内に置き、HTTP では渡しません。
+1. [Mac 側の準備](../../docs/integrations.md#mac-側の準備)を済ませ、CLI を使うログインユーザーの権限で実行します。認証情報はキーチェーン内に置き、HTTP では渡しません。
 2. ホスト側で通信経路を保護し、アクセス元の認証と操作ごとの認可を済ませます。認証失敗や権限不足はハンドラーを呼ぶ前に拒否してください。クライアントが自由に設定できるヘッダーを本人確認に使わないでください。
 3. ブラウザからの要求を拒否し、許可された `/narwal/` 以下の要求だけを `narwal_api.handle(handler)` に渡します。モジュールを認証なしの HTTP サーバーに直接接続しないでください。
 
@@ -62,7 +62,7 @@ Bridge 内のタイムアウトはプレビューが 125 秒、リセットが 2
 
 ## 清水・汚水タンクを確認するとき
 
-「掃除機のタンクはどう？」「給水が必要？」「汚水は満水？」などの確認には、`GET /narwal/v1/tanks` を 1 回だけ呼ぶ。片方の質問でも両方を取得できる。給排水や清掃は行わない。応答形式は [CLI の tanks](../../README.md) と同じ。
+「掃除機のタンクはどう？」「給水が必要？」「汚水は満水？」などの確認には、`GET /narwal/v1/tanks` を 1 回だけ呼ぶ。片方の質問でも両方を取得できる。給排水や清掃は行わない。応答形式は [CLI の tanks](../../docs/commands.md#tanks) と同じ。
 
 - `fetched_at` を日本時間で添える。最上位の `status` は取得結果で、`ok` でもタンクが正常とは限らない。`partial` は片方のみ判定でき、`no_data` では両方とも不明。
 - 各タンクの `status` は `normal` が正常、`abnormal` が異常。清水 `clean_water_tank` の `empty` は空、`not_installed` は未装着。汚水 `dirty_water_tank` の `full_or_not_installed` は必ず「満水または未装着」と伝え、原因を断定しない。
@@ -70,7 +70,7 @@ Bridge 内のタイムアウトはプレビューが 125 秒、リセットが 2
 
 ## 清掃・交換リマインダーを確認するとき
 
-「掃除機で今、清掃や交換が必要な部品は？」なら `GET /narwal/v1/reminders` だけを 1 回呼ぶ。[CLI の reminders](../../README.md) と同じ JSON を返す。この GET は通知を解除せず、カウンターを変更しない。
+「掃除機で今、清掃や交換が必要な部品は？」なら `GET /narwal/v1/reminders` だけを 1 回呼ぶ。[CLI の reminders](../../docs/commands.md#reminders) と同じ JSON を返す。この GET は通知を解除せず、カウンターを変更しない。
 
 - `cleaning` は清掃・点検、`replacement` は交換。件数と部品を分けて伝える。交換の `Anti-tangle side brush` はサイドブラシ。清掃側の同じ番号にはこの名前を使わない。
 - `status` が `partial` でも全項目を表示する。`name` が `null` なら種類と `code` を示し、部品名を推測しない。順序・重複を保つ。正常な空配列は現在の該当通知なし。取得失敗は確認不能として区別する。
@@ -78,7 +78,7 @@ Bridge 内のタイムアウトはプレビューが 125 秒、リセットが 2
 
 ## ダストバッグと洗剤を確認するとき
 
-「ダストバッグの健全度と洗剤の状態を教えて」なら `GET /narwal/v1/supplies` を 1 回だけ呼ぶ。応答形式は [CLI の supplies](../../README.md) と同じ。
+「ダストバッグの健全度と洗剤の状態を教えて」なら `GET /narwal/v1/supplies` を 1 回だけ呼ぶ。応答形式は [CLI の supplies](../../docs/commands.md#supplies) と同じ。
 
 - `station_dust_bag.health_score` は健全度スコア。空き容量や交換日を推定しない。`status` が `replacement_suggested` の場合だけ交換推奨と伝える。本体ダストボックスのお手入れ案内は `/status` を使う。
 - `detergent` は通常洗剤、`heavy_duty_detergent` は強力洗剤。`not_installed` は未装着、`installed_not_empty` は装着済みで空ではない状態。`empty` は空、`running_low` は残りわずか、`not_in_use` は使用していない状態。強力洗剤の `remaining_percent` が数値なら本体報告値として示す。通常洗剤の残量率と `wood_floor_maintenance_solution` の状態・残量は不明。
