@@ -40,7 +40,9 @@ swift build -c release --product narwal-control
 
 ## narwal-replace
 
-サイドブラシ、メインブラシ、モップの交換後に 1 部品ずつ使用時間をリセットするためのコマンドです。**3 部品とも実際のリセットは未検証です。** [Dot・Muse での手順](integrations.md#交換後の個別リセット)は別のコマンドを使います。
+サイドブラシ、メインブラシ、モップの交換後に 1 部品ずつ使用時間をリセットするためのコマンドです。**手動 CLI で実機確認したのは 3 部品のプレビューまでです。**
+
+[Dot・Muse での手順](integrations.md#交換後の個別リセット)は別のコマンドを使います。Muse 経由では[サイドブラシのリセット後の状態](reference.md#交換後の個別リセット)を実機で確認しました。
 
 ```sh
 swift build -c release --product narwal-replace
